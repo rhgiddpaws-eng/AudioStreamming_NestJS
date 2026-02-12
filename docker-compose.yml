@@ -1,0 +1,36 @@
+version: '3.8'
+
+services:
+  # MySQL 8.0 데이터베이스
+  soundwave_db:
+    image: mysql:8.0
+    container_name: soundwave_mysql_db
+    restart: always
+    shm_size: 128mb
+    networks:
+      - soundwave_network
+    ports:
+      - "3307:3306"  # 호스트 포트 3307 → 컨테이너 포트 3306 (기존 3306과 충돌 방지)
+    volumes:
+      - soundwave_db_volume:/var/lib/mysql
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    environment:
+      MYSQL_ROOT_PASSWORD: 11111111
+      MYSQL_DATABASE: AudioStreamming
+      MYSQL_USER: soundwave_user
+      MYSQL_PASSWORD: 11111111
+      TZ: 'Asia/Seoul'
+    healthcheck:
+      test: ['CMD', 'mysqladmin', 'ping', '-h', 'localhost']
+      timeout: 20s
+      retries: 10
+      interval: 10s
+    command: --default-authentication-plugin=mysql_native_password --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+
+networks:
+  soundwave_network:
+    driver: bridge
+
+volumes:
+  soundwave_db_volume:
+    name: soundwave_db_volume
